@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* General Styles */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 0;
+            padding-top: 70px; /* Prevent content from being hidden behind the navbar */
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-top: 20px;
+        }
+
+        h2 {
+            margin-left: 10px;
+            color: #333;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+        th, td {
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+
+        /* Header Styles */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: #fff;
+            z-index: 1000;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 3px 0;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 45px;
+            padding: 0 10px;
+        }
+
+        .nav__logo img {
+            height: 25px;
+        }
+
+        .nav__links {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+
+        /* Responsive Styles */
+        @media screen and (max-width: 768px) {
+            nav {
+                flex-direction: column;
+                align-items: flex-start;
+                height: auto;
+            }
+
+            .nav__links {
+                flex-direction: column;
+                width: 100%;
+                display: none; /* Hidden by default on mobile */
+                margin-top: 5px;
+            }
+
+            .nav__links.show {
+                display: flex; /* Show when toggled */
+            }
+
+            .nav__menu__btn {
+                display: block;
+                cursor: pointer;
+            }
+
+            table {
+                display: block;
+                width: 100%;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch; /* Smooth scrolling for iOS */
+            }
+        }
+
+        /* Menu Button */
+        .nav__menu__btn span i {
+            font-size: 24px;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav>
+            <div class="nav__header">
+                <div class="nav__logo">
+                    <a href="#"><img src="assets/logo2.png" alt="logo" />Fitness</a>
+                </div>
+                <div class="nav__menu__btn" id="menu-btn">
+                    <span><i class="ri-menu-line"></i>☰</span>
+                </div>
+            </div>
+            <ul class="nav__links" id="nav-links">
+                <li class="link"><a href="\admin_dashboard.html">Dashboard</a></li>
+                <li class="link"><a href="\pictorial-dashboard.html">Pictorial Dashboard</a></li>
+                <button class="btn" id="logout-btn">Logout</button>
+            </ul>
+        </nav>
+    </header>
+
+    <h1>Admin Dashboard</h1>
+
+    <div>
+        <h2>Users</h2>
+        <table id="users-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                </tr>
+            </thead>
+            <tbody id="users-list"></tbody>
+        </table>
+    </div>
+
+    <div>
+        <h2>Trainers</h2>
+        <table id="trainers-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                </tr>
+            </thead>
+            <tbody id="trainers-list"></tbody>
+        </table>
+    </div>
+
+    <div>
+        <h2>Appointments</h2>
+        <table id="appointments-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+            <tbody id="appointments-list"></tbody>
+        </table>
+    </div>
+
+    <div>
+        <h2>Payments</h2>
+        <table id="payments-table">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="payments-list"></tbody>
+        </table>
+    </div>
+
+    <script>
+        // Toggle mobile menu
+        const menuBtn = document.getElementById('menu-btn');
+        const navLinks = document.getElementById('nav-links');
+        menuBtn.addEventListener('click', () => {
+            navLinks.classList.toggle('show');
+        });
+
+        // Logout functionality
+        document.getElementById('logout-btn').addEventListener('click', function() {
+            localStorage.removeItem('authToken');
+            sessionStorage.removeItem('authToken');
+            window.location.href = '/login.html';
+        });
+
+        // Fetch data and populate tables
+        async function fetchData() {
+            try {
+                // Fetch users
+                const usersResponse = await fetch('/api/users');
+                const users = await usersResponse.json();
+                const usersList = document.getElementById('users-list');
+                users.forEach(user => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `<td>${user.name}</td><td>${user.email}</td><td>${user.role}</td>`;
+                    usersList.appendChild(row);
+                });
+
+                // Fetch trainers
+                const trainersResponse = await fetch('/api/trainers');
+                const trainers = await trainersResponse.json();
+                const trainersList = document.getElementById('trainers-list');
+                trainers.forEach(trainer => {
+                    const user = users.find(u => u.name === trainer.name);
+                    const email = user ? user.email : "N/A";
+                    const row = document.createElement('tr');
+                    row.innerHTML = `<td>${trainer.name}</td><td>${email}</td>`;
+                    trainersList.appendChild(row);
+                });
+
+                // Fetch appointments
+                const appointmentsResponse = await fetch('/api/appointments');
+                const appointments = await appointmentsResponse.json();
+                const appointmentsList = document.getElementById('appointments-list');
+                appointments.forEach(appointment => {
+                    const appointmentDate = new Date(appointment.date);
+                    const formattedDate = isNaN(appointmentDate.getTime()) 
+                        ? "Invalid Date" 
+                        : appointmentDate.toLocaleDateString();
+                    const row = document.createElement('tr');
+                    row.innerHTML = `<td>${appointment.name}</td><td>${formattedDate}</td><td>${appointment.time}</td>`;
+                    appointmentsList.appendChild(row);
+                });
+
+                // Fetch payments
+                const paymentsResponse = await fetch('/api/payments');
+                const payments = await paymentsResponse.json();
+                const paymentsList = document.getElementById('payments-list');
+                payments.forEach(payment => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `<td>${payment.name}</td><td>${payment.amount}</td><td>${new Date(payment.date).toLocaleDateString()}</td><td>${payment.status || 'Completed'}</td>`;
+                    paymentsList.appendChild(row);
+                });
+
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            }
+        }
+
+        fetchData();
+    </script>
+</body>
+</html>

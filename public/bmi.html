@@ -1,0 +1,125 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMI Calculator</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: #fff; /* Adjust as needed */
+            z-index: 1000;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 3px 0; /* Reduce padding to decrease height */
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 45px; /* Adjusted navbar height */
+        }
+
+        .nav__logo img {
+            height: 25px; /* Reduced logo size */
+        }
+
+        body {
+            padding-top: 50px; /* Adjust based on navbar height */
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <nav>
+        <div class="nav__header">
+            <div class="nav__logo">
+                <a href="#"><img src="assets/logo2.png" alt="logo" />Fitness</a>
+            </div>
+            <div class="nav__menu__btn" id="menu-btn">
+                <span><i class="ri-menu-line"></i></span>
+            </div>
+        </div>
+        <ul class="nav__links" id="nav-links">
+            <li class="link"><a href="ind.html">Home</a></li>
+            <li class="link"><a href="about.html">About</a></li>
+            <li class="link"><a href="exercise.html">Exercises</a></li>
+            <li class="link"><a href="trainers.html">Trainers</a></li>
+            <li class="link"><a href="premium.html">Premium</a></li>
+            <li class="dropdown">
+                <button class="dropdown-button">
+                    <span>Contact Us</span>
+                </button>
+                <div class="dropdown-menu">
+                    <button><a href="mailto:samalasaiteja1143@gmail.com">Email</a></button>
+                    <button><a href="tel:6305103588">999xxxxxx</a></button>
+                </div>
+            </li>
+            <li class="link"><button class="btn" id="logout-btn">Logout</button></li>
+        </ul>
+    </nav>
+</header>
+
+<section class="section__container price__container" id="diet"> 
+    <div class="about__image">
+        <img class="about__bg" src="assets/dot-bg.png" alt="bg" />
+        <img src="assets/diet.png" alt="about" />
+    </div>
+    <div class="diet__card">
+        <h2 class="section__header">Calculate Your BMI</h2>
+        <div class="wrapper">
+            <p>Height in CM:
+                <input type="text" id="height"><br><span id="height_error" class="error"></span>
+            </p>
+
+            <p>Weight in KG:
+                <input type="text" id="weight"><br><span id="weight_error" class="error"></span>
+            </p>
+
+            <button id="btn-bmi">Calculate</button>
+            <p id="output"></p>
+        </div>
+    </div>
+</section>
+
+<script>
+    document.getElementById("btn-bmi").addEventListener("click", function() {
+        let height = document.getElementById("height").value;
+        let weight = document.getElementById("weight").value;
+        let heightError = document.getElementById("height_error");
+        let weightError = document.getElementById("weight_error");
+        let output = document.getElementById("output");
+        
+        heightError.textContent = "";
+        weightError.textContent = "";
+        output.textContent = "";
+        
+        if (height === "" || isNaN(height) || height <= 0) {
+            heightError.textContent = "Please enter a valid height";
+            return;
+        }
+        
+        if (weight === "" || isNaN(weight) || weight <= 0) {
+            weightError.textContent = "Please enter a valid weight";
+            return;
+        }
+        
+        height = height / 100; 
+        let bmi = (weight / (height * height)).toFixed(2);
+        output.textContent = `Your BMI is ${bmi}`;
+    });
+
+    // Logout button functionality
+    document.getElementById("logout-btn").addEventListener("click", function() {
+        window.location.href = "login.html"; // Redirect to the login page
+    });
+</script>
+
+</body>
+</html>
